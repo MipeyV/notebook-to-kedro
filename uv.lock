@@ -971,6 +971,11 @@ dependencies = [
     { name = "nbformat" },
 ]
 
+[package.optional-dependencies]
+kedro-audit = [
+    { name = "pyyaml" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "editables" },
@@ -1008,7 +1013,11 @@ test = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "nbformat", specifier = ">=5.10,<6" }]
+requires-dist = [
+    { name = "nbformat", specifier = ">=5.10,<6" },
+    { name = "pyyaml", marker = "extra == 'kedro-audit'", specifier = ">=6,<7" },
+]
+provides-extras = ["kedro-audit"]
 
 [package.metadata.requires-dev]
 dev = [

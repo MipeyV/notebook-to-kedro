@@ -16,6 +16,11 @@ from notebook_to_kedro.operations.generated_validation import (
     GeneratedValidationResult,
     run_generated_validation,
 )
+from notebook_to_kedro.operations.kedro_audit import (
+    KedroAuditRequest,
+    KedroAuditResult,
+    audit_kedro_project,
+)
 from notebook_to_kedro.operations.measurements import (
     load_effort_declaration,
     measure_local_operation,
@@ -42,9 +47,12 @@ __all__ = [
     "GenerationResult",
     "InspectRequest",
     "InspectionResult",
+    "KedroAuditRequest",
+    "KedroAuditResult",
     "LocalProjectConfiguration",
     "PlanRequest",
     "PlanningResult",
+    "audit_kedro_project",
     "generate_project",
     "inspect_project",
     "load_effort_declaration",

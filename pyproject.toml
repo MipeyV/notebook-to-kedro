@@ -28,6 +28,9 @@ dependencies = [
     "nbformat>=5.10,<6",
 ]
 
+[project.optional-dependencies]
+kedro-audit = ["PyYAML>=6,<7"]
+
 [project.urls]
 Documentation = "https://github.com/MipeyV/notebook-to-kedro#readme"
 Issues = "https://github.com/MipeyV/notebook-to-kedro/issues"
