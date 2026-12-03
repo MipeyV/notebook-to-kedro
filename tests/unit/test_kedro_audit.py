@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import io
@@ -157,7 +158,6 @@ def test_config_patterns_and_absence_leave_lookups_unknown(
     "source",
     [
         "def syntax error",
-        "x = " + " + ".join(["a"] * 5000),
         "\0",
         "import os\nraise RuntimeError('must never execute')",
         "unexpected_call()\n",
@@ -190,6 +190,16 @@ def test_unresolved_module_and_factory_never_infer_node_count(source: str) -> No
     assert result.candidates is None
     assert len(result.unresolved) == 1
     assert result.unresolved[0][0] >= 1
+
+
+def test_python_recursion_limit_reports_unresolved(monkeypatch: pytest.MonkeyPatch) -> None:
+    def too_deep(_source: str) -> ast.Module:
+        raise RecursionError
+
+    monkeypatch.setattr(ast, "parse", too_deep)
+    result = inspect_kedro_factory("expression", "create_pipeline")
+    assert result.candidates is None
+    assert result.unresolved == ((1, "Python nesting limit exceeded"),)
 
 
 @pytest.mark.parametrize(
