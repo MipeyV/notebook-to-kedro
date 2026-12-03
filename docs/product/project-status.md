@@ -30,7 +30,7 @@ paths or scoped measurements, not general acceptance. **Planned** means no curre
 | Optional semantic assistance | Experimental | Loopback Ollama naming/grouping plus separate node/body proposal, benchmark and replay paths; no remote transport or automatic code-proposal acceptance. |
 | Evaluation of engineering value | Experimental | Timed operations, pending human-effort forms and prepared synthetic agent comparisons. No measured general human savings, complete four-arm evaluation or enterprise-readiness evidence. |
 | Local distribution and interfaces | Implemented, bounded | Python API/CLI, settings assistant, desktop VS Code, paired GitHub wheel/VSIX release tooling. PyPI/Marketplace publication and simplified environment onboarding remain planned. |
-| Existing Kedro repository audit and corrections | Partial | E5a audits one selected static pipeline and two config files. Repository-wide reconstruction, compliance and corrections remain planned. See the [audit scope](../reference/kedro-audit.md). |
+| Existing Kedro repository audit and corrections | Partial | E5a audits one selected static pipeline and two config files. E5b checks explicit node prefixes and standard pipeline directory names against a selected profile. Repository-wide reconstruction and corrections remain planned. See the [audit scope](../reference/kedro-audit.md). |
 | Greenfield, other targets, deep learning and optimization | Planned | Reviewed requirements, other backends/frameworks and objective-driven optimization need separate contracts; Kedro is the only generation target. |
 
 The detailed matrix below retains feature-level evidence. The
@@ -43,6 +43,8 @@ turning this audit into a feature implementation.
 The [read-only Kedro audit](../reference/kedro-audit.md) is the first E5 operation after the
 alignment baseline. Its API and CLI recover bounded literal declarations and report the scope,
 source locations and file identities. The optional YAML extra leaves base installation unchanged.
+An [opt-in profile check](../reference/kedro-audit.md#check-an-architecture-profile) reports
+matches, deviations and unknowns for the two scoped conventions.
 
 | Capability | Current status |
 | --- | --- |
