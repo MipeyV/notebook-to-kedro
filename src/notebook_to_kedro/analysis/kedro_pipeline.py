@@ -23,12 +23,24 @@ class DeclaredNode:
 
 
 @dataclass(frozen=True, slots=True)
+class NodeNameLiteral:
+    """Source location of an explicit node name, using AST UTF-8 byte columns."""
+
+    ordinal: int
+    line: int
+    column: int
+    end_line: int | None
+    end_column: int | None
+
+
+@dataclass(frozen=True, slots=True)
 class PipelineDeclarations:
     """Observed declarations and source lines where reconstruction stopped."""
 
     nodes: tuple[DeclaredNode, ...]
     candidates: int | None
     unresolved: tuple[tuple[int, str], ...] = ()
+    name_literals: tuple[NodeNameLiteral, ...] = ()
 
 
 class _DynamicPipelineError(ValueError):
@@ -129,7 +141,9 @@ def _reference(expression: ast.expr) -> str:
     return ".".join([expression.id, *reversed(parts)])
 
 
-def _node(expression: ast.expr, ordinal: int, constructors: dict[str, str]) -> DeclaredNode:
+def _node(
+    expression: ast.expr, ordinal: int, constructors: dict[str, str]
+) -> tuple[DeclaredNode, NodeNameLiteral | None]:
     if (
         not isinstance(expression, ast.Call)
         or not isinstance(expression.func, ast.Name)
@@ -143,7 +157,7 @@ def _node(expression: ast.expr, ordinal: int, constructors: dict[str, str]) -> D
     outputs = _datasets(args["outputs"])
     if any(value == "parameters" or value.startswith("params:") for value in outputs):
         raise ValueError("Parameter outputs are outside this audit")
-    return DeclaredNode(
+    declared = DeclaredNode(
         ordinal,
         expression.lineno,
         _reference(args["func"]),
@@ -153,6 +167,14 @@ def _node(expression: ast.expr, ordinal: int, constructors: dict[str, str]) -> D
         _datasets(args["inputs"]),
         outputs,
     )
+    location = (
+        None
+        if not isinstance(name, ast.Constant) or name.value is None
+        else NodeNameLiteral(
+            ordinal, name.lineno, name.col_offset, name.end_lineno, name.end_col_offset
+        )
+    )
+    return declared, location
 
 
 def inspect_kedro_factory(source: str, factory: str) -> PipelineDeclarations:
@@ -199,9 +221,13 @@ def inspect_kedro_factory(source: str, factory: str) -> PipelineDeclarations:
 
     nodes = []
     unresolved = []
+    literals = []
     for ordinal, expression in enumerate(items.elts, 1):
         try:
-            nodes.append(_node(expression, ordinal, constructors))
+            node, literal = _node(expression, ordinal, constructors)
+            nodes.append(node)
+            if literal is not None:
+                literals.append(literal)
         except ValueError as error:
             unresolved.append((expression.lineno, str(error)))
-    return PipelineDeclarations(tuple(nodes), len(items.elts), tuple(unresolved))
+    return PipelineDeclarations(tuple(nodes), len(items.elts), tuple(unresolved), tuple(literals))

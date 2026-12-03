@@ -177,6 +177,8 @@ the dedicated experiment reports for their frozen settings, decisions and limita
   reviewed private notebook test snapshots, bounded execution and separate evidence.
 - [ADR 0032 - Read-only Kedro audit](decisions/0032-read-only-kedro-audit.md) records the
   literal reconstruction boundary and optional data-only YAML reader.
+- [ADR 0033 - Kedro prefix review](decisions/0033-kedro-prefix-review.md) records literal
+  prefix previews, review identity and disjoint bundle export.
 - [ADR 0017 - Application-aware workflow preparation](decisions/0017-application-aware-workflow-preparation.md)
   records original project layout, metadata capture and subsequent explicit conversion.
 - [ADR 0016 - Explicit application distributions](decisions/0016-explicit-application-distributions.md)

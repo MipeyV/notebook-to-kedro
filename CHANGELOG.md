@@ -9,6 +9,9 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Preview a literal Kedro node-prefix correction and export the hash-bound replacement and
+  diff to a new review directory. Reject unresolved names, collisions and stale previews.
+
 - Check explicit node prefixes and standard pipeline directory names in a selected Kedro audit
   with an opt-in architecture profile. Findings retain rule versions, evidence and unknowns.
 

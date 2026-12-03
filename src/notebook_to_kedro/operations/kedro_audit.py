@@ -111,7 +111,10 @@ class KedroAuditResult:
         }
 
 
-def _read_file(root: Path, relative: Path, suffixes: tuple[str, ...]) -> tuple[_FileIdentity, str]:
+def read_audit_input(
+    root: Path, relative: Path, suffixes: tuple[str, ...]
+) -> tuple[_FileIdentity, bytes]:
+    """Read bounded regular input bytes and bind their relative path and digest."""
     portable = PureWindowsPath(relative.as_posix())
     if (
         relative.is_absolute()
@@ -135,22 +138,20 @@ def _read_file(root: Path, relative: Path, suffixes: tuple[str, ...]) -> tuple[_
         raw = stream.read(MAX_AUDIT_FILE_BYTES + 1)
     if len(raw) > MAX_AUDIT_FILE_BYTES:
         raise LocalOperationError("KA001", "Audit input exceeds the byte limit")
-    return _FileIdentity(
-        relative.as_posix(), hashlib.sha256(raw).hexdigest(), len(raw)
-    ), raw.decode("utf-8-sig")
+    return _FileIdentity(relative.as_posix(), hashlib.sha256(raw).hexdigest(), len(raw)), raw
 
 
 def _read_config(
     root: Path, path: Path, diagnostics: list[_Diagnostic], *, parameters: bool
 ) -> _Config:
     try:
-        identity, source = _read_file(root, path, (".yml", ".yaml"))
+        identity, raw = read_audit_input(root, path, (".yml", ".yaml"))
     except FileNotFoundError:
         diagnostics.append(
             _Diagnostic("KA004", "unresolved", path.as_posix(), None, "Selected file is absent")
         )
         return _Config(path.as_posix(), None, "absent", ())
-    names: ConfigNames = inspect_kedro_config(source, parameters=parameters)
+    names: ConfigNames = inspect_kedro_config(raw.decode("utf-8-sig"), parameters=parameters)
     diagnostics.extend(
         _Diagnostic("KA004", "unresolved", identity.path, line, message)
         for line, message in names.unresolved
@@ -255,8 +256,8 @@ def audit_kedro_project(request: KedroAuditRequest) -> KedroAuditResult:
         root = request.project_root.resolve(strict=True)
         if not root.is_dir():
             raise LocalOperationError("KA001", "Choose an existing project directory")
-        identity, source = _read_file(root, request.pipeline, (".py",))
-        pipeline = inspect_kedro_factory(source, request.factory)
+        identity, raw = read_audit_input(root, request.pipeline, (".py",))
+        pipeline = inspect_kedro_factory(raw.decode("utf-8-sig"), request.factory)
         diagnostics = [
             _Diagnostic("KA002", "unresolved", identity.path, line, reason)
             for line, reason in pipeline.unresolved
