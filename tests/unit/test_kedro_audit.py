@@ -34,10 +34,10 @@ from never_import_this_application import nodes
 def create_pipeline(**kwargs: object) -> Build:
     """Return one pipeline."""
     return Build([
-        step(nodes.clean, ["raw", "params:model.margin"], "cleaned", "clean"),
+        step(nodes.clean, ["raw", "params:model.margin"], "cleaned", name="clean"),
         step(func=nodes.train, inputs={"features": "cleaned", "settings": "parameters"},
              outputs={"model": "fitted_model"}, name="train"),
-        step(nodes.check, ("fitted_model", "unlisted", "params:unknown"), None, name=None),
+        step(nodes.check, ["fitted_model", "unlisted", "params:unknown"], None, name=None),
         step(nodes.seed, None, "seeded"),
     ])
 '''
@@ -127,8 +127,8 @@ def test_ambiguous_producer_is_not_used_for_an_edge(request_files: KedroAuditReq
     path = request_files.project_root / request_files.pipeline
     path.write_text(
         _IMPORTS + "def create_pipeline():\n"
-        "    return Build([step(a, None, 'shared', 'duplicate'), "
-        "step(b, None, 'shared', 'duplicate'), step(c, 'shared', None)])\n",
+        "    return Build([step(a, None, 'shared', name='duplicate'), "
+        "step(b, None, 'shared', name='duplicate'), step(c, 'shared', None)])\n",
         encoding="utf-8",
     )
     result = audit_kedro_project(request_files)
@@ -199,6 +199,8 @@ def test_unresolved_module_and_factory_never_infer_node_count(source: str) -> No
         "module.step(a, None, 'out')",
         "factory(a, None, 'out')",
         "step(a, None, 'out', 'name', 'extra')",
+        "step(a, None, 'out', 'name')",
+        "step(a, ('in',), 'out')",
         "step(a, inputs=None, **options)",
         "step(a, None, 'out', func=b)",
         "step(a, None)",

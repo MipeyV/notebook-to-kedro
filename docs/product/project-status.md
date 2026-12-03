@@ -7,9 +7,9 @@ Historical measurements retain their original corpus, runtime and limitations.
 
 ## Compiler vision alignment audit
 
-Audit baseline: `main` commit `7fbc0fffec17e343cdc5dd3cddd996853882ec97` (engine 0.2.0,
-extension 0.4.0), inspected against code, contracts, tests, ADRs and recorded experiments.
-Unmerged feature branches and ignored local trial artifacts do not enlarge this baseline.
+The alignment audit inspected `main` commit `7fbc0fffec17e343cdc5dd3cddd996853882ec97`
+(engine 0.2.0, extension 0.4.0) against code, contracts, tests, ADRs and recorded experiments.
+The table also reflects later documented capabilities, including the selected-pipeline audit.
 This documentation audit runs no model/provider experiment and grants no execution approval.
 
 **Implemented** means a working bounded contract, not universal support. **Partial** means useful

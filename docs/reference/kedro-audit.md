@@ -40,8 +40,8 @@ report = result.to_dict()
 Select a module with imports and one undecorated factory returning an imported `Pipeline`
 or `pipeline` call with a literal list or tuple of nodes. Direct imports and local aliases
 from `kedro.pipeline` identify the constructors. Node calls accept a callable reference by
-name or dotted name, literal inputs and outputs, and an optional literal name. Each binding
-can be a string, a list or tuple of strings, a mapping with literal string keys and dataset
+name or dotted name, literal inputs and outputs, and an optional literal `name=` argument.
+Each binding can be a string, a list of strings, a mapping with literal string keys and dataset
 names as values, or `None`. Node ordinals identify source position.
 
 The report links observed producers and consumers of the same literal dataset name when the

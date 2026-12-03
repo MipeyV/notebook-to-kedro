@@ -74,12 +74,14 @@ def _constructor_bindings(
     return constructors, found
 
 
-def _arguments(call: ast.Call, names: tuple[str, ...]) -> dict[str, ast.expr]:
-    if len(call.args) > len(names):
+def _arguments(
+    call: ast.Call, positional: tuple[str, ...], *, keyword_only: tuple[str, ...] = ()
+) -> dict[str, ast.expr]:
+    if len(call.args) > len(positional):
         raise ValueError("Unsupported positional arguments")
-    result = dict(zip(names, call.args, strict=False))
+    result = dict(zip(positional, call.args, strict=False))
     for arg in call.keywords:
-        if arg.arg not in names or arg.arg in result:
+        if arg.arg not in (*positional, *keyword_only) or arg.arg in result:
             raise ValueError("Unsupported or duplicate keyword arguments")
         result[arg.arg] = arg.value
     return result
@@ -100,7 +102,7 @@ def _literal_name(value: ast.expr) -> str:
 def _datasets(value: ast.expr) -> tuple[str, ...]:
     if isinstance(value, ast.Constant) and value.value is None:
         items: list[ast.expr] = []
-    elif isinstance(value, (ast.List, ast.Tuple)):
+    elif isinstance(value, ast.List):
         items = value.elts
     elif isinstance(value, ast.Dict):
         keys = [_literal_name(key) for key in value.keys if key is not None]
@@ -134,7 +136,7 @@ def _node(expression: ast.expr, ordinal: int, constructors: dict[str, str]) -> D
         or constructors.get(expression.func.id) not in {"node", "Node"}
     ):
         raise ValueError("Expected a direct imported Kedro node call")
-    args = _arguments(expression, ("func", "inputs", "outputs", "name"))
+    args = _arguments(expression, ("func", "inputs", "outputs"), keyword_only=("name",))
     if not {"func", "inputs", "outputs"} <= args.keys():
         raise ValueError("A node must declare its callable, inputs and outputs")
     name = args.get("name")
