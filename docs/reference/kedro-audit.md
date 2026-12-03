@@ -113,3 +113,51 @@ normalized profile SHA-256. It stays separate from source-audit diagnostics and 
 command returns zero when it produces a report, including reports with deviations or unknowns.
 Invalid profile files fail through the existing profile loader. With no profile flag, the
 original audit report is unchanged.
+
+## Review a node-prefix correction
+
+The first correction plan addresses `KP001` on one literal factory. It prepends the selected
+profile's prefix to explicit node names that differ from the convention. The factory must
+be fully resolved and all node names must be distinct, explicit and composed of ASCII letters,
+digits, underscores, dots or hyphens. Names are limited to 256 characters before and after the
+change. A proposed name that collides with another existing or proposed name blocks the plan.
+A changed name must be a plain single- or double-quoted literal on one line. An already-prefixed
+name is left alone. Selecting a profile with no prefix is refused.
+
+```bash
+uv run notebook-to-kedro project plan-kedro-prefix path/to/project \
+  --pipeline src/my_project/pipelines/training/pipeline.py \
+  --architecture-profile examples/kedro_profiles/team_training.json
+```
+
+The JSON preview includes ordered changes, a unified diff, hashes of the original and candidate
+bytes, and the normalized profile hash. Reconstructing the candidate must yield the same node
+declarations with only the expected names changed. Actual edits are byte insertions inside name
+literals, so quoting, Unicode text, line endings and an original UTF-8 BOM are preserved.
+The diff is a line-based review view. The candidate hash identifies the exact replacement bytes.
+Both commands require a selected Python file and profile. They do not read YAML.
+
+To retain the reviewed candidate, pass the returned `plan_sha256` to the export command.
+
+```bash
+uv run notebook-to-kedro project export-kedro-prefix path/to/project \
+  --pipeline src/my_project/pipelines/training/pipeline.py \
+  --architecture-profile examples/kedro_profiles/team_training.json \
+  --approved-sha256 <plan_sha256> --output path/to/review
+```
+
+Export recomputes the plan and verifies the reviewed identity before writing. Use a new directory
+disjoint from the inspected project. The review bundle contains `plan.json`, `changes.diff`, and
+the replacement pipeline under `candidate/` at its original relative path. The original project
+retains its files. The bundle contains only the replacement and evidence. It is not a complete
+runnable Kedro project. A repeated plan over the candidate produces `no_changes` and cannot be
+exported again.
+
+The Python API exposes `KedroPrefixRequest`, `plan_kedro_node_prefix` and
+`export_kedro_node_prefix`. The latter requires `approved_sha256=` from the reviewed plan.
+The hash binds content and relative selection, while output is selected separately.
+
+Named CLI selections, hooks, external references, callable names and runtime behavior of arbitrary
+projects are outside the evidence. Node names are observable configuration, so review those
+consumers before integrating the candidate. A trusted synthetic integration test compares the
+original and candidate Kedro runs with the same data bindings. There is no in-place apply operation.

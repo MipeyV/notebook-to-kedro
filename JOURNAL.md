@@ -1,5 +1,12 @@
 # Development Journal
 
+## 2026-12-03 - Reviewable Kedro node-prefix correction
+
+Added a source- and profile-bound preview for one selected pipeline factory. The plan inserts
+prefixes inside simple literal names and checks the reconstructed declarations. The export
+revalidates the hash and uses the existing writer for a new disjoint review bundle. Byte fidelity,
+conflict/staleness refusals, idempotence and a paired synthetic Kedro run have targeted tests.
+
 ## 2026-12-03 - Profile findings for existing Kedro pipelines
 
 Reused the versioned Kedro profile and selected-pipeline audit snapshot to check explicit node

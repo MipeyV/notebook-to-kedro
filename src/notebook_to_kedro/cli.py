@@ -91,6 +91,11 @@ from notebook_to_kedro.operations import (
 )
 from notebook_to_kedro.operations.kedro_audit import KedroAuditRequest, audit_kedro_project
 from notebook_to_kedro.operations.kedro_audit_profile import check_kedro_audit_profile
+from notebook_to_kedro.operations.kedro_prefix_plan import (
+    KedroPrefixRequest,
+    export_kedro_node_prefix,
+    plan_kedro_node_prefix,
+)
 from notebook_to_kedro.operations.validation_cli import add_validation_parsers, validation_cli
 from notebook_to_kedro.semantic import (
     DEFAULT_OLLAMA_BASE_URL,
@@ -193,6 +198,15 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
     audit.add_argument(
         "--architecture-profile", type=Path, help="check the selected Kedro naming conventions"
     )
+    for name in ("plan-kedro-prefix", "export-kedro-prefix"):
+        prefix = actions.add_parser(name, help="preview or export a literal node-prefix correction")
+        prefix.add_argument("project_root", type=Path)
+        prefix.add_argument("--pipeline", type=Path, required=True, help="relative pipeline file")
+        prefix.add_argument("--architecture-profile", type=Path, required=True)
+        prefix.add_argument("--factory", default="create_pipeline")
+        if name == "export-kedro-prefix":
+            prefix.add_argument("--output", type=Path, required=True, help="new review directory")
+            prefix.add_argument("--approved-sha256", required=True, help="reviewed plan hash")
     for name in ("inspect", "plan", "generate"):
         action = actions.add_parser(name)
         action.add_argument("configuration", type=Path, help="local project JSON settings")
@@ -225,6 +239,8 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
 
 
 def _project_operation(args: argparse.Namespace) -> int:
+    if args.project_action in {"plan-kedro-prefix", "export-kedro-prefix"}:
+        return _kedro_prefix_operation(args)
     if args.project_action == "audit-kedro":
         profile = (
             None
@@ -288,6 +304,22 @@ def _project_operation(args: argparse.Namespace) -> int:
     payload = result.to_dict()
     sys.stdout.write(json.dumps(payload, sort_keys=True, indent=2) + "\n")
     return ERROR_EXIT_CODE if payload["status"] == "blocked" else 0
+
+
+def _kedro_prefix_operation(args: argparse.Namespace) -> int:
+    request = KedroPrefixRequest(
+        args.project_root,
+        args.pipeline,
+        load_kedro_profile(args.architecture_profile),
+        args.factory,
+    )
+    if args.project_action == "plan-kedro-prefix":
+        payload = plan_kedro_node_prefix(request).to_dict()
+    else:
+        paths = export_kedro_node_prefix(request, args.output, approved_sha256=args.approved_sha256)
+        payload = {"status": "review_exported", "files": [str(path) for path in paths]}
+    sys.stdout.write(json.dumps(payload, sort_keys=True, indent=2) + "\n")
+    return 0
 
 
 def _add_source_parsers(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
