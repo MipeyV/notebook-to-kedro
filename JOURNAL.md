@@ -1,5 +1,12 @@
 # Development Journal
 
+## 2026-12-03 - Profile findings for existing Kedro pipelines
+
+Reused the versioned Kedro profile and selected-pipeline audit snapshot to check explicit node
+prefixes and names of standard pipeline directories. The report binds versioned findings to the
+pipeline and profile identities and preserves unknowns for dynamic or implicit names. The API
+consumes captured facts and the CLI adds an optional section when a profile is selected.
+
 ## 2026-12-03 - Read-only Kedro pipeline audit
 
 Added API and CLI inspection of one explicit existing Kedro factory and two selected YAML

@@ -9,6 +9,9 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Check explicit node prefixes and standard pipeline directory names in a selected Kedro audit
+  with an opt-in architecture profile. Findings retain rule versions, evidence and unknowns.
+
 - Add a read-only Kedro audit API and CLI for one selected literal pipeline, catalog and parameter
   file. The report retains source locations, file hashes, data edges and unresolved declarations.
   Install the optional `kedro-audit` extra to read YAML.

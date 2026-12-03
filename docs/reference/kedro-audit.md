@@ -82,3 +82,34 @@ The synthetic [credit case](../../examples/banking_insurance/credit_default/proj
 is tested through the current generator and then through this audit. Tests also cover unresolved
 factories, malformed YAML, dynamic catalog patterns, missing references, duplicate declarations,
 configuration values omitted from reports, and byte-identical repeat inspection.
+
+## Check an architecture profile
+
+Pass an explicit [Kedro architecture profile](../guides/kedro-profiles.md) to compare the
+observed pipeline with two conventions from the existing profile schema.
+
+```bash
+uv run notebook-to-kedro project audit-kedro path/to/project \
+  --pipeline src/my_project/pipelines/training/pipeline.py \
+  --architecture-profile examples/kedro_profiles/team_training.json
+```
+
+The profile path is relative to the current working directory. With the Python API, call
+`check_kedro_audit_profile(result, profile)` using an existing `KedroAuditResult` and a loaded
+`KedroArchitectureProfile`. This evaluates the captured declarations without rereading them.
+
+| Rule | Evidence and applicability |
+| --- | --- |
+| `KP001` 1.0 | Compare each explicit node name with `node_name_prefix`. An implicit name or unresolved node is `unknown`. An empty profile prefix or a fully observed empty pipeline makes the rule `not_applicable`. |
+| `KP002` 1.0 | Compare the directory with `pipeline_name` when the selected path has the shape `src/<package>/pipelines/<name>/pipeline.py`. Other layouts yield `unknown`. |
+
+Matches yield `compliant` and observed differences yield `deviation`. Prefix matching is case
+sensitive. The findings contain rule identity/version, expected/observed values, reasons and
+node ordinals/lines when available. They are scoped to declared node names and the selected
+path. Callable names, registry keys and runtime names remain outside these rules.
+
+The optional CLI `profile_check` section binds findings to the factory, pipeline SHA-256 and
+normalized profile SHA-256. It stays separate from source-audit diagnostics and status. The
+command returns zero when it produces a report, including reports with deviations or unknowns.
+Invalid profile files fail through the existing profile loader. With no profile flag, the
+original audit report is unchanged.

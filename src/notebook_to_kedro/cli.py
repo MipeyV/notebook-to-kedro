@@ -90,6 +90,7 @@ from notebook_to_kedro.operations import (
     summarize_conversion_measurements,
 )
 from notebook_to_kedro.operations.kedro_audit import KedroAuditRequest, audit_kedro_project
+from notebook_to_kedro.operations.kedro_audit_profile import check_kedro_audit_profile
 from notebook_to_kedro.operations.validation_cli import add_validation_parsers, validation_cli
 from notebook_to_kedro.semantic import (
     DEFAULT_OLLAMA_BASE_URL,
@@ -189,6 +190,9 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
     audit.add_argument("--catalog", type=Path, default=Path("conf/base/catalog.yml"))
     audit.add_argument("--parameters", type=Path, default=Path("conf/base/parameters.yml"))
     audit.add_argument("--factory", default="create_pipeline")
+    audit.add_argument(
+        "--architecture-profile", type=Path, help="check the selected Kedro naming conventions"
+    )
     for name in ("inspect", "plan", "generate"):
         action = actions.add_parser(name)
         action.add_argument("configuration", type=Path, help="local project JSON settings")
@@ -222,12 +226,20 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
 
 def _project_operation(args: argparse.Namespace) -> int:
     if args.project_action == "audit-kedro":
+        profile = (
+            None
+            if args.architecture_profile is None
+            else load_kedro_profile(args.architecture_profile)
+        )
         audit = audit_kedro_project(
             KedroAuditRequest(
                 args.project_root, args.pipeline, args.catalog, args.parameters, args.factory
             )
         )
-        sys.stdout.write(json.dumps(audit.to_dict(), sort_keys=True, indent=2) + "\n")
+        report = audit.to_dict()
+        if profile is not None:
+            report["profile_check"] = check_kedro_audit_profile(audit, profile).to_dict()
+        sys.stdout.write(json.dumps(report, sort_keys=True, indent=2) + "\n")
         return 0
     if args.project_action in {"validation-plan", "validate"}:
         return validation_cli(args)

@@ -21,6 +21,10 @@ from notebook_to_kedro.operations.kedro_audit import (
     KedroAuditResult,
     audit_kedro_project,
 )
+from notebook_to_kedro.operations.kedro_audit_profile import (
+    KedroAuditProfileResult,
+    check_kedro_audit_profile,
+)
 from notebook_to_kedro.operations.measurements import (
     load_effort_declaration,
     measure_local_operation,
@@ -47,12 +51,14 @@ __all__ = [
     "GenerationResult",
     "InspectRequest",
     "InspectionResult",
+    "KedroAuditProfileResult",
     "KedroAuditRequest",
     "KedroAuditResult",
     "LocalProjectConfiguration",
     "PlanRequest",
     "PlanningResult",
     "audit_kedro_project",
+    "check_kedro_audit_profile",
     "generate_project",
     "inspect_project",
     "load_effort_declaration",

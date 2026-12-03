@@ -8,6 +8,9 @@ compliance engine, a general template system or a greenfield project generator.
 
 ## Reuse a profile
 
+To check explicit node prefixes and the standard pipeline directory against a selected profile
+in an existing project, use the [read-only audit profile check](../reference/kedro-audit.md#check-an-architecture-profile).
+
 Keep the [example profile](../../examples/kedro_profiles/team_training.json), or your own
 configuration, in version control. Review the plan before generating a new destination:
 
