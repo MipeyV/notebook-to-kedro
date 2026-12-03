@@ -55,6 +55,10 @@ interpreter containing engine 0.2.0 after installing the VSIX. See the
 
 ## Quick start
 
+For an existing Kedro pipeline, the `project audit-kedro` command inspects its declarations
+in read-only mode. See the [audit reference](docs/reference/kedro-audit.md) for the optional YAML
+extra, supported declarations and report fields.
+
 Review the deterministic conversion plan before generating files:
 
 ```bash

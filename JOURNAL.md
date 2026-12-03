@@ -1,5 +1,13 @@
 # Development Journal
 
+## 2026-12-03 - Read-only Kedro pipeline audit
+
+Added API and CLI inspection of one explicit existing Kedro factory and two selected YAML
+files. The result records literal call bindings, observed edges, config-name lookups, byte
+identities and unresolved scope. Optional data-only PyYAML parsing preserves the base dependency
+surface. Verification covers a project generated from the synthetic credit case and negative
+syntax, config, path and ambiguity cases. Organizational policy and patching remain separate.
+
 ## 2026-11-25 - ML Engineering Compiler documentation alignment
 
 Audited the main 7fbc0ff baseline against implementation contracts, tests, ADRs and historical

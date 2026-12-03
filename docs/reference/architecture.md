@@ -630,6 +630,7 @@ before side effects as well as a separate explicitly authorized runtime operatio
 | Package, file-input and application-distribution contracts | Selected raw-byte inventories, import namespaces, sidecars and explicit application provenance. | No automatic dependency inference, arbitrary side-effect discovery or full reproducible environment lock. |
 | Type/schema and regression/model-check contracts | Reviewed declarations, fixture identities, observable expectations, tolerances and visible gaps. | Supplied or source-derived expectations do not become independent business/scientific oracles. |
 | Operations and generated validation | Typed static requests/previews/publication; separate digest-bound execution snapshot and durable outcomes. | Static envelopes remain not_run; the private runtime copy is not a sandbox or authenticated certificate. |
+| Read-only Kedro audit | Selected-file AST and YAML name observations, source locations and byte identities. | One literal pipeline and two config files. Whole-project reconstruction and runtime resolution remain outside this scope. |
 | Kedro renderer, naming profiles and shared writer | Deterministic target files, source mappings, contained staging and preservation of existing destinations. | One target and narrow naming rules; no enterprise compliance engine, conflict resolver or patch transaction. |
 | Provider protocols and evaluation/replay | Replaceable optional semantic proposals, strict constraints, retained provenance and measured comparisons. | Only local Ollama transports; evaluation acceptance does not authorize ordinary generation or live pilots. |
 
@@ -661,9 +662,9 @@ they do not implement transformation or compliance rules.
 ### Architectural risks and unresolved decisions
 
 - **Source coverage:** dynamic Python, aliases, environment-dependent configuration and multi-module
-  orchestration limit static reconstruction. The first existing-project audit needs a bounded syntax
-  and data-only configuration reader, with explicit unresolved findings rather than importing project
-  registries, hooks, plugins or evaluating resolvers.
+  orchestration limit static reconstruction. The first [Kedro audit](kedro-audit.md) reads one
+  factory and literal config names. It records unresolved findings and leaves project registries,
+  hooks, plugins and config resolvers out of its scope.
 - **IR generalization:** notebook and functional plans encode different boundaries. Decide a shared
   representation only after concrete consumers expose common requirements; keep versioned adapters
   and compatibility rather than replacing existing public contracts speculatively.

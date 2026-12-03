@@ -7,6 +7,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Add a read-only Kedro audit API and CLI for one selected literal pipeline, catalog and parameter
+  file. The report retains source locations, file hashes, data edges and unresolved declarations.
+  Install the optional `kedro-audit` extra to read YAML.
+
 ### Documentation
 
 - Align the existing vision, capability audit, roadmap, architecture and agent guidance around

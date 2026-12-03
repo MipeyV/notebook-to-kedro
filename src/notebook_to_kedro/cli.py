@@ -89,6 +89,7 @@ from notebook_to_kedro.operations import (
     run_local_operation,
     summarize_conversion_measurements,
 )
+from notebook_to_kedro.operations.kedro_audit import KedroAuditRequest, audit_kedro_project
 from notebook_to_kedro.operations.validation_cli import add_validation_parsers, validation_cli
 from notebook_to_kedro.semantic import (
     DEFAULT_OLLAMA_BASE_URL,
@@ -180,6 +181,14 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
     parser = subparsers.add_parser("project", help="use explicit local project configuration")
     actions = parser.add_subparsers(dest="project_action", required=True)
     add_validation_parsers(actions)
+    audit = actions.add_parser("audit-kedro", help="inspect literal Kedro declarations read-only")
+    audit.add_argument("project_root", type=Path)
+    audit.add_argument(
+        "--pipeline", type=Path, required=True, help="pipeline file relative to root"
+    )
+    audit.add_argument("--catalog", type=Path, default=Path("conf/base/catalog.yml"))
+    audit.add_argument("--parameters", type=Path, default=Path("conf/base/parameters.yml"))
+    audit.add_argument("--factory", default="create_pipeline")
     for name in ("inspect", "plan", "generate"):
         action = actions.add_parser(name)
         action.add_argument("configuration", type=Path, help="local project JSON settings")
@@ -212,6 +221,14 @@ def _add_project_parser(subparsers: argparse._SubParsersAction[argparse.Argument
 
 
 def _project_operation(args: argparse.Namespace) -> int:
+    if args.project_action == "audit-kedro":
+        audit = audit_kedro_project(
+            KedroAuditRequest(
+                args.project_root, args.pipeline, args.catalog, args.parameters, args.factory
+            )
+        )
+        sys.stdout.write(json.dumps(audit.to_dict(), sort_keys=True, indent=2) + "\n")
+        return 0
     if args.project_action in {"validation-plan", "validate"}:
         return validation_cli(args)
     if args.project_action == "prepare-effort-comparison":

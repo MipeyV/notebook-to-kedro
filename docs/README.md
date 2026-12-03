@@ -67,6 +67,7 @@ The compatibility policy is authoritative for supported runtimes and library-sup
 | [Explicit notebook dataset types](reference/node-types.md) | Source-bound declarations, optional class/DataFrame metadata checks, schema gaps and separate execution evidence. |
 | [Local project operations](reference/local-operations.md) | Explicit root-anchored settings, typed inspect/plan/generate requests/results, real file previews and static-only publication boundaries. |
 | [Explicit generated validation](reference/generated-project-validation.md) | Reviewed notebook test snapshots, selected runtime, consent-bound execution, cancellation and separate local evidence. |
+| [Read-only Kedro audit](reference/kedro-audit.md) | Selected pipeline declarations, catalog and parameter names, source identities and unresolved scope. |
 
 ## Evaluation
 
@@ -174,6 +175,8 @@ the dedicated experiment reports for their frozen settings, decisions and limita
   explicit ordered columns/dtypes, readonly runtime checks and preserved source/evidence boundaries.
 - [ADR 0031 - Explicit generated validation](decisions/0031-explicit-generated-validation.md):
   reviewed private notebook test snapshots, bounded execution and separate evidence.
+- [ADR 0032 - Read-only Kedro audit](decisions/0032-read-only-kedro-audit.md) records the
+  literal reconstruction boundary and optional data-only YAML reader.
 - [ADR 0017 - Application-aware workflow preparation](decisions/0017-application-aware-workflow-preparation.md)
   records original project layout, metadata capture and subsequent explicit conversion.
 - [ADR 0016 - Explicit application distributions](decisions/0016-explicit-application-distributions.md)
