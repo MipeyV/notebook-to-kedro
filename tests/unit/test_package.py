@@ -1,5 +1,8 @@
 """Package metadata tests."""
 
+import tomllib
+from pathlib import Path
+
 from notebook_to_kedro import (
     PlannerMode,
     __version__,
@@ -13,8 +16,10 @@ from notebook_to_kedro import (
 
 
 def test_package_exposes_version() -> None:
-    """The package exposes its release version through the public API."""
-    assert __version__ == "0.2.0"
+    """The public API reports the version declared for the distribution."""
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    metadata = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    assert __version__ == metadata["project"]["version"]
 
 
 def test_package_exposes_public_analysis_api() -> None:
