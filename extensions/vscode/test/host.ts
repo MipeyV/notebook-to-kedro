@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { mock } from "node:test";
@@ -307,9 +308,28 @@ export async function run(): Promise<void> {
   const expectedFailure = mock.method(vscode.window, "showErrorMessage", async () => undefined);
   try {
     await command("preview");
-    assert.match((await project.showSummary())!.getText(), /plan: failed/);
-    assert.match((await project.showSummary())!.getText(), /missing-python/);
-    assert.match((await project.showSummary())!.getText(), /No successful operation recorded/);
+    const missingExecutable = (await project.showSummary())!.getText();
+    assert.match(missingExecutable, /plan: failed/);
+    assert.match(missingExecutable, /Could not start Python at .*missing-python/);
+    assert.match(missingExecutable, /Choose Python Interpreter/);
+    assert.match(missingExecutable, /No successful operation recorded/);
+
+    const emptyEnvironment = path.join(root, "python without engine");
+    execFileSync(python, ["-I", "-m", "venv", "--without-pip", emptyEnvironment], {
+      timeout: 15_000,
+      windowsHide: true,
+    });
+    const emptyPython = path.join(
+      emptyEnvironment,
+      process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+    );
+    await command("selectPython", vscode.Uri.file(emptyPython));
+    await command("preview");
+    const missingEngine = (await project.showSummary())!.getText();
+    assert.match(missingEngine, /plan: failed/);
+    assert.match(missingEngine, /Notebook to Kedro is missing from .*python without engine/);
+    assert.match(missingEngine, /Install the engine wheel from the paired GitHub Release/);
+    assert.match(missingEngine, /No successful operation recorded/);
   } finally {
     expectedFailure.mock.restore();
     await command("selectPython", vscode.Uri.file(python));

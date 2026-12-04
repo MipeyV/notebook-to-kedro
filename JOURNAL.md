@@ -1,5 +1,22 @@
 # Development Journal
 
+## 2026-12-04 - First-conversion onboarding on Windows
+
+Verified the published 0.2.0 wheel and 0.4.0 VSIX against their released hashes, installed
+them in fresh local environments, and used the installed wheel to inspect, preview and
+generate the bundled procedural regression example. A control notebook with a Jupyter magic
+was blocked. The separate runtime installed from the local uv cache. The first pytest run
+hit Windows temporary-folder permissions. A new workspace-local basetemp recovered all five
+supplied tests, and `kedro run` completed all three nodes. The guide includes the first
+conversion and this recovery step.
+
+Distinguished an unavailable Python executable and an environment missing the engine from
+other operation failures. Installed the candidate VSIX and exercised its commands in the
+Windows VS Code test host with and without a workspace. Both runs tested recovery from a
+missing executable and a fresh engine-free virtual environment, while retaining blocked
+source diagnostics. These checks cover one Windows machine and Python 3.12. The walkthrough's
+pip commands are the end-user equivalent of the cached uv installs used for this check.
+
 ## 2026-12-03 - Reviewable Kedro node-prefix correction
 
 Added a source- and profile-bound preview for one selected pipeline factory. The plan inserts

@@ -47,6 +47,48 @@ The repository's [functional example](../../examples/local_operations/functional
 Configuration** opens the normal JSON editor for source, profile, I/O and expectation settings.
 The [local operations contract](../reference/local-operations.md) defines those authoritative fields.
 
+### First conversion on Windows
+
+1. Download the wheel and VSIX from the [paired GitHub Release](https://github.com/MipeyV/notebook-to-kedro/releases/tag/v0.2.0).
+   In PowerShell, open the download directory and check that `python --version` reports Python
+   3.11, 3.12 or 3.13. Install the engine into a dedicated environment:
+
+   ```powershell
+   python -m venv .ntk-engine
+   .\.ntk-engine\Scripts\python.exe -m pip install .\notebook_to_kedro-0.2.0-py3-none-any.whl
+   .\.ntk-engine\Scripts\python.exe -I -m notebook_to_kedro.cli --help
+   ```
+
+2. In VS Code, use **Extensions: Install from VSIX** and select `notebook-to-kedro-0.4.0.vsix`.
+   Extract the release's **Source code (zip)** and open its `examples/procedural_regression` folder
+   as a local workspace. This trusted synthetic example includes the notebook, CSV inputs,
+   `project.json`, and five supplied test cases.
+3. In the **Notebook to Kedro** view, use **Choose Python Interpreter** and pick the engine
+   environment's `.ntk-engine\Scripts\python.exe` in the download directory. Use **Choose Project
+   Configuration** and pick the example's `project.json`. Then run **Inspect Source** and **Preview
+   Generated Files**. Review the diagnostics, proposed pipeline and catalog, and any extracted
+   parameters.
+4. Run **Generate Kedro Project**, choose a new `generated/first-project` directory inside the
+   example workspace, and confirm the destination. The source notebook and CSVs remain intact.
+5. To execute this trusted example, open a PowerShell terminal in the generated project root and
+   install it and its test extra into a separate runtime environment:
+
+   ```powershell
+   python -m venv .runtime
+   .\.runtime\Scripts\python.exe -m pip install ".[test]"
+   .\.runtime\Scripts\python.exe -I -m pytest
+   .\.runtime\Scripts\python.exe -I -m kedro run
+   ```
+
+   If pytest reports a permissions error in the system temporary directory, retry with
+   `--basetemp .pytest-first-run` using a new directory under the generated project.
+
+For your own saved notebook, use **Create Project Configuration** to choose the local folder and
+source. Inspect diagnostics before generation. A blocked plan includes source references for review.
+If the engine cannot start, confirm the Python path still exists and run the `--help` check above
+with the interpreter selected in VS Code. If it reports a missing `notebook_to_kedro` module,
+install the paired wheel using that exact Python or reselect the environment containing it.
+
 ## Create a configuration
 
 The assistant asks for the project folder, saved source, package name and optional profile.

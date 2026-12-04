@@ -21,11 +21,19 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Documentation
 
+- Document the Windows VSIX journey from the paired wheel and extension to generated tests and
+  a Kedro run on the bundled procedural example.
+
 - Align the existing vision, capability audit, roadmap, architecture and agent guidance around
   the ML Engineering Compiler direction, keeping current contracts and historical evidence intact.
 - Prioritize a bounded read-only existing Kedro audit; distinguish enterprise policy, registry
   publication, broader frameworks and optimization proposals from implemented capabilities.
 - Correct the paired VSIX installation example and document explicit public-publication authorization.
+
+### Fixed
+
+- Explain how to recover when VS Code cannot start the engine Python or when the selected
+  interpreter has no engine installed.
 
 ## [0.2.0] - 2026-11-24
 
