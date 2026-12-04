@@ -1,5 +1,13 @@
 # Development Journal
 
+## 2026-12-04 - Engine 0.3.0 and VS Code 0.4.1 release preparation
+
+Prepared the next downloadable pair from the merged Kedro audit and Windows onboarding work.
+The engine minor version includes the selected-pipeline audit, profile findings and reviewable
+prefix corrections. The extension patch adds interpreter recovery guidance. Updated the lock
+metadata without changing dependencies and moved the implemented changes into dated notes.
+The published downloads and static page promotion remain separate from this candidate.
+
 ## 2026-12-04 - Download page for the VS Code preview
 
 Added a static page for the published 0.2.0 engine and 0.4.0 VSIX, with direct release links,
