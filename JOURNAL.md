@@ -1,5 +1,12 @@
 # Development Journal
 
+## 2026-12-05 - Public prerelease and POC download page
+
+Published the 0.3.0 engine and 0.4.1 VSIX through the tagged GitHub Release after checking the
+six workflow-built files, five checksums and commit-bound manifest. The download page now pins
+this release and is accessible to anyone with its link. An anonymous browser loaded the page,
+and anonymous downloads of the wheel, VSIX and checksum file matched the reviewed bytes.
+
 ## 2026-12-04 - Engine 0.3.0 and VS Code 0.4.1 release preparation
 
 Prepared the next downloadable pair from the merged Kedro audit and Windows onboarding work.

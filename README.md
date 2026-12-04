@@ -55,8 +55,8 @@ interpreter containing engine 0.3.0 after installing the VSIX. See the
 
 For a first conversion from the published downloads, follow the
 [Windows and VS Code walkthrough](docs/guides/vscode-extension.md#first-conversion-on-windows).
-The [download page source](site/index.html) links the paired packages, the demo and compatibility
-guidance in one place.
+The [download page](https://notebook-to-kedro-beta.willedchili32.chatgpt.site) links the paired
+packages, the demo and compatibility guidance in one place.
 
 ## Quick start
 
