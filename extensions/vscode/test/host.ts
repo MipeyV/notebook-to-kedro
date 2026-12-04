@@ -279,7 +279,7 @@ export async function run(): Promise<void> {
     await command("openFeedbackForm");
     assert.equal(externalUrl.mock.callCount(), 1);
     assert.equal(
-      String(externalUrl.mock.calls[0].arguments[0]),
+      externalUrl.mock.calls[0]?.arguments[0]?.toString(true),
       "https://github.com/MipeyV/notebook-to-kedro/issues/new?template=poc-feedback.yml",
     );
   } finally {
