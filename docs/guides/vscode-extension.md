@@ -152,6 +152,12 @@ inspection, and generation reads current saved files. A review-hash-bound apply 
 remains future work. Engine output records errors and import/schema problems in the selected
 Python environment. Install/update the engine there when its CLI is unavailable.
 
+After the first successful generation or blocked source inspection, the development extension
+offers to open a public GitHub feedback form once per VS Code profile. **Open Public Feedback
+Form** is also available in the Command Palette. Opening it sends a fixed link to the browser.
+The tester decides what to submit, without automatic attachment of the notebook, paths, data or
+logs. Use general descriptions when posting a public response.
+
 ## Conversion and validation summary
 
 Version 0.3.0 adds **Open Conversion and Validation Summary** and **Import Execution Report**.

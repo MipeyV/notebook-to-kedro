@@ -1,5 +1,12 @@
 # Development Journal
 
+## 2026-12-05 - Prepare GitHub Pages and POC feedback
+
+Added an Actions workflow to publish the static download page from `main` with an optional
+Plausible script. The GitHub issue form records progress and friction through voluntary answers.
+The VS Code client offers its fixed public URL once per profile after generation or a blocked
+inspection. The code, configuration and source artifacts stay local during conversion.
+
 ## 2026-12-05 - Public prerelease and POC download page
 
 Published the 0.3.0 engine and 0.4.1 VSIX through the tagged GitHub Release after checking the

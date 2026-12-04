@@ -219,9 +219,16 @@ export async function run(): Promise<void> {
     async () => "generated/host-project",
   );
   const confirmation = mock.method(vscode.window, "showWarningMessage", async () => undefined);
+  const notifications = mock.method(vscode.window, "showInformationMessage", async () => undefined);
+  const externalUrl = mock.method(vscode.env, "openExternal", async () => true);
+  const feedbackCount = () =>
+    notifications.mock.calls.filter((call) =>
+      String(call.arguments[0]).includes("first conversion attempt"),
+    ).length;
   try {
     assert.equal(await command("generate"), undefined);
     await assert.rejects(fs.stat(path.join(root, "generated/host-project")));
+    assert.equal(feedbackCount(), 0);
     confirmation.mock.mockImplementation(async () => "Generate");
     const generated = await command("generate");
     assert.equal(generated?.status, "generated");
@@ -237,6 +244,11 @@ export async function run(): Promise<void> {
       file.content,
     );
     assert.ok(confirmation.mock.callCount() >= 2);
+    const feedbackDeadline = Date.now() + 5000;
+    while (!feedbackCount() && Date.now() < feedbackDeadline)
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    assert.equal(feedbackCount(), 1);
+    assert.equal(externalUrl.mock.callCount(), 0, "Dismissed feedback opens no browser");
   } finally {
     destinationPrompt.mock.restore();
     confirmation.mock.restore();
@@ -263,7 +275,16 @@ export async function run(): Promise<void> {
     assert.equal(generated?.status, "generated");
     assert.match((await project.showSummary())!.getText(), /Simulated report read refusal/);
     assert.ok((await fs.stat(path.join(root, "generated/report-read-failure"))).isDirectory());
+    assert.equal(feedbackCount(), 1);
+    await command("openFeedbackForm");
+    assert.equal(externalUrl.mock.callCount(), 1);
+    assert.equal(
+      String(externalUrl.mock.calls[0].arguments[0]),
+      "https://github.com/MipeyV/notebook-to-kedro/issues/new?template=poc-feedback.yml",
+    );
   } finally {
+    notifications.mock.restore();
+    externalUrl.mock.restore();
     readFailure.mock.restore();
     repeatDestination.mock.restore();
     repeatConfirmation.mock.restore();

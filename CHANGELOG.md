@@ -7,6 +7,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Prepare GitHub Pages deployment for the static download page, with optional Plausible website
+  analytics and a public POC feedback form.
+- Offer the voluntary POC feedback form in VS Code after the first generation or blocked
+  inspection. The extension opens a fixed browser link only on request.
+
 ### Documentation
 
 - Add a static download page linking the published wheel and VSIX, the worked notebook example

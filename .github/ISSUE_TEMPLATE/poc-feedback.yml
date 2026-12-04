@@ -1,0 +1,30 @@
+name: Notebook to Kedro POC feedback
+description: Share a public summary of your first conversion attempt.
+title: "[POC feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: This response will be public. Describe the experience in general terms and leave out notebook code, datasets, paths, logs and organization details.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: What was the furthest step you reached?
+      options:
+        - Tried to install the wheel or VSIX
+        - Installed the engine and VSIX
+        - Inspected or previewed a notebook
+        - Generated a Kedro project
+        - Ran the generated Kedro project
+    validations:
+      required: true
+  - type: input
+    id: duration
+    attributes:
+      label: Rough time spent on the attempt
+      placeholder: About 20 minutes
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was useful or where did you get stuck?
+    validations:
+      required: true

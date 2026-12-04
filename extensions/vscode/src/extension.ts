@@ -17,6 +17,9 @@ import {
   type SummaryInput,
 } from "./summary";
 
+const FEEDBACK_FORM =
+  "https://github.com/MipeyV/notebook-to-kedro/issues/new?template=poc-feedback.yml";
+
 interface Entry {
   label: string;
   description?: string;
@@ -199,6 +202,28 @@ export class ProjectController
       );
   }
 
+  async openFeedbackForm(): Promise<void> {
+    if (!(await vscode.env.openExternal(vscode.Uri.parse(FEEDBACK_FORM)))) {
+      throw new Error("Could not open the public GitHub feedback form.");
+    }
+  }
+
+  private async offerFeedback(): Promise<void> {
+    const key = "pocFeedbackPrompted";
+    if (this.context.globalState.get(key, false)) return;
+    try {
+      await this.context.globalState.update(key, true);
+      const action = "Open public form";
+      const answer = await vscode.window.showInformationMessage(
+        "How did your first conversion attempt go? You can share a public summary on GitHub.",
+        action,
+      );
+      if (answer === action) await this.openFeedbackForm();
+    } catch (error) {
+      this.output.appendLine(`Could not offer feedback: ${String(error)}`);
+    }
+  }
+
   async validateGenerated(): Promise<ValidationOutcome | undefined> {
     if (!this.available()) return;
     if (!this.configuration || !this.python())
@@ -320,6 +345,9 @@ export class ProjectController
     this.output.appendLine(this.status);
     await vscode.commands.executeCommand("setContext", "notebookToKedro.hasResult", true);
     this.changed.fire(undefined);
+    if (result.status === "generated" || result.status === "blocked") {
+      void this.offerFeedback();
+    }
     return result;
   }
 
@@ -680,6 +708,7 @@ export function activate(context: vscode.ExtensionContext): ProjectController {
   command("preview", () => project.operate("plan"));
   command("generate", () => project.generate());
   command("validateGenerated", () => project.validateGenerated(), false);
+  command("openFeedbackForm", () => project.openFeedbackForm(), false);
   command("showValidationLog", () => project.showValidationLog(), false);
   command("showValidationReport", () => project.showValidationReport(), false);
   command("showReport", () => project.showReport());
