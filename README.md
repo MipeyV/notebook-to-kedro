@@ -55,6 +55,8 @@ interpreter containing engine 0.2.0 after installing the VSIX. See the
 
 For a first conversion from the published downloads, follow the
 [Windows and VS Code walkthrough](docs/guides/vscode-extension.md#first-conversion-on-windows).
+The [download page source](site/index.html) links the paired packages, the demo and compatibility
+guidance in one place.
 
 ## Quick start
 

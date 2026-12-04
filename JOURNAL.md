@@ -1,5 +1,13 @@
 # Development Journal
 
+## 2026-12-04 - Download page for the VS Code preview
+
+Added a static page for the published 0.2.0 engine and 0.4.0 VSIX, with direct release links,
+checksums, version requirements, a worked example and the Windows walkthrough. The example
+shows the three-node pipeline and CSV catalog observed in the installed-wheel onboarding check.
+Browser checks exercised the page at 1440, 390 and 320 pixels. The release guide now records
+how to review the pinned pair and demo links together when the public release changes.
+
 ## 2026-12-04 - First-conversion onboarding on Windows
 
 Verified the published 0.2.0 wheel and 0.4.0 VSIX against their released hashes, installed

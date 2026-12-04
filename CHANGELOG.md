@@ -21,6 +21,9 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Documentation
 
+- Add a static download page linking the published wheel and VSIX, the worked notebook example
+  and the first conversion walkthrough.
+
 - Document the Windows VSIX journey from the paired wheel and extension to generated tests and
   a Kedro run on the bundled procedural example.
 

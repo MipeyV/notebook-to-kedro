@@ -104,3 +104,13 @@ Do not move or recreate a published tag. Create a patch release when a released 
 correction.
 
 There is no automatic public publication, PyPI upload or VS Code Marketplace publication.
+
+## Review the download page
+
+The [static page](../../site/index.html) links a specific public release and its matched VSIX,
+wheel, checksums and example source. Open the HTML with its stylesheet or serve `site/` locally
+with `python -m http.server --bind 127.0.0.1 --directory site`. Review both download buttons,
+the Windows walkthrough and the compatibility guide before sharing a preview of the page.
+When promoting a new published pair, update the displayed versions and download links together
+against `release-manifest.json`. Use the example at the same release tag for the demo links and
+the catalog/pipeline excerpt. Page review and hosting are separate from package publication.
