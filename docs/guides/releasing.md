@@ -3,9 +3,9 @@
 [Documentation index](../README.md)
 
 Releases are created from reviewed commits on `main`. Release tags are immutable and use the
-engine version prefixed with `v`, for example `v0.2.0`. Engine and extension versions are
-independent: the 0.2.0 engine is paired with VS Code extension 0.4.0. The release manifest
-records both versions and the exact source commit. This is a preview with an evolving API;
+engine version prefixed with `v`, for example `v0.3.0`. Engine and extension versions are
+independent. In the examples below, engine 0.3.0 pairs with VS Code extension 0.4.1. The release
+manifest records both versions and the exact source commit. This is a preview with an evolving API;
 the supported source/runtime boundaries still apply.
 
 Public GitHub publication, PyPI publication and Visual Studio Marketplace publication each require
@@ -31,7 +31,7 @@ documentation alignment. Ordinary development and CI must not publish packages/e
    uv run ruff check .
    uv run mypy
    uv run pytest -m "not external and not llm"
-   uv build --no-build-isolation --python .venv/bin/python --out-dir generated/release-dist-0.2.0
+   uv build --no-build-isolation --python .venv/bin/python --out-dir generated/release-dist-0.3.0
    cd extensions/vscode
    npm ci --no-audit --no-fund
    npm run format:check
@@ -43,7 +43,7 @@ documentation alignment. Ordinary development and CI must not publish packages/e
    before preparing the local bundle:
 
    ```bash
-   uv run python tools/prepare_release.py --artifacts generated/release-dist-0.2.0 --vsix generated/notebook-to-kedro-0.4.0.vsix --output generated/release-review-0.2.0 --commit "$(git rev-parse HEAD)"
+   uv run python tools/prepare_release.py --artifacts generated/release-dist-0.3.0 --vsix generated/notebook-to-kedro-0.4.1.vsix --output generated/release-review-0.3.0 --commit "$(git rev-parse HEAD)"
    ```
 
    Use a fresh build directory containing only the expected wheel/source archive, and a new
@@ -64,9 +64,9 @@ Create the annotated tag only after the release commit is present on `main`:
 ```bash
 git switch main
 git pull --ff-only origin main
-git tag -a v0.2.0 -m "Notebook to Kedro v0.2.0 - Local engineering preview"
-git show v0.2.0
-git push origin v0.2.0
+git tag -a v0.3.0 -m "Notebook to Kedro v0.3.0 - Local engineering preview"
+git show v0.3.0
+git push origin v0.3.0
 ```
 
 Pushing a version tag starts the release workflow. It requires main ancestry and matching engine
@@ -79,13 +79,13 @@ cryptographic source attestation.
 
 Every bundle includes:
 
-- `notebook_to_kedro-0.2.0-py3-none-any.whl` and `notebook_to_kedro-0.2.0.tar.gz`;
-- `notebook-to-kedro-0.4.0.vsix`;
+- `notebook_to_kedro-0.3.0-py3-none-any.whl` and `notebook_to_kedro-0.3.0.tar.gz`;
+- `notebook-to-kedro-0.4.1.vsix`;
 - `release-manifest.json`, pairing versions/source commit and artifact sizes/hashes;
 - `RELEASE_NOTES.md` from the dated changelog overview;
 - `SHA256SUMS` for the three packages, manifest and notes (not for itself).
 
-The examples above use the current versions; use the matching metadata on later release branches.
+Use the matching metadata for the release under review.
 The bundle cannot establish scientific acceptance, runtime equivalence of arbitrary projects,
 pilot review or environment locking for generated ML projects.
 

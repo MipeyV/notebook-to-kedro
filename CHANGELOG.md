@@ -7,6 +7,38 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Release overview
+
+**Pre-release:** engine **0.3.0**, paired with VS Code extension **0.4.1**.
+
+- Convert a supported local notebook into a Kedro project after inspecting its source and
+  reviewing the proposed pipeline, catalog and parameters. The Windows walkthrough uses the
+  supplied procedural regression example and covers installation through `kedro run`.
+- Recover from an unavailable Python executable or a selected environment missing the engine
+  with targeted feedback from VS Code.
+- Inspect one selected existing Kedro pipeline with the CLI or Python API, optionally checking
+  its explicit names against a profile. The CLI can preview a supported node-prefix correction
+  and export the reviewed replacement file, diff and plan to a new directory.
+
+Install the engine wheel in Python **3.11–3.13**:
+
+```bash
+python -m pip install notebook_to_kedro-0.3.0-py3-none-any.whl
+```
+
+In desktop VS Code **1.145+**, install `notebook-to-kedro-0.4.1.vsix` with **Extensions:
+Install from VSIX** and select the Python containing engine 0.3.0. Install the generated
+project and its dependencies in a separate runtime when you intend to run it. The optional
+`kedro-audit` extra is required when the audit reads YAML.
+
+The audit covers a selected literal factory and specified config files. The prefix correction
+exports a candidate for human review; references elsewhere in the source project remain out of
+scope. Notebook conversion remains limited to supported source patterns, with explicit reports
+for unsupported code and missing test expectations. Supplied regressions are not scientific or
+repository-wide acceptance evidence.
+
 ### Added
 
 - Preview a literal Kedro node-prefix correction and export the hash-bound replacement and
