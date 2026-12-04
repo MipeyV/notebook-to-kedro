@@ -173,17 +173,38 @@ export function runEngine(request: EngineRequest): Promise<Envelope> {
           reject(new Error("Operation canceled."));
           return;
         }
+        const detail = stderr.trim();
+        if (error?.code === "ENOENT") {
+          reject(
+            new Error(
+              `Could not start Python at ${request.python}. Check that the interpreter and configuration folder still exist. Use Choose Python Interpreter to change the interpreter.`,
+            ),
+          );
+          return;
+        }
+        if (
+          error?.code === 1 &&
+          !stdout.trim() &&
+          detail.endsWith(
+            "Error while finding module specification for 'notebook_to_kedro.cli' (ModuleNotFoundError: No module named 'notebook_to_kedro')",
+          )
+        ) {
+          reject(
+            new Error(
+              `Notebook to Kedro is missing from ${request.python}. Install the engine wheel from the paired GitHub Release into this environment, or use Choose Python Interpreter to select an environment with the engine.`,
+            ),
+          );
+          return;
+        }
         if (error && error.code !== 1) {
-          reject(new Error(stderr.trim() || error.message));
+          reject(new Error(detail || error.message));
           return;
         }
         try {
           resolve(decodeEnvelope(stdout, request.operation, error ? 1 : 0));
         } catch (failure) {
           reject(
-            new Error(
-              stderr.trim() || (failure instanceof Error ? failure.message : String(failure)),
-            ),
+            new Error(detail || (failure instanceof Error ? failure.message : String(failure))),
           );
         }
       },

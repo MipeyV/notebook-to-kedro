@@ -53,6 +53,9 @@ source archive, VSIX, installation notes, version manifest and SHA-256 checksums
 interpreter containing engine 0.2.0 after installing the VSIX. See the
 [release process](docs/guides/releasing.md) for preparation and draft/publication boundaries.
 
+For a first conversion from the published downloads, follow the
+[Windows and VS Code walkthrough](docs/guides/vscode-extension.md#first-conversion-on-windows).
+
 ## Quick start
 
 For an existing Kedro pipeline, the `project audit-kedro` command inspects its declarations
