@@ -49,17 +49,17 @@ The [local operations contract](../reference/local-operations.md) defines those 
 
 ### First conversion on Windows
 
-1. Download the wheel and VSIX from the [paired GitHub Release](https://github.com/MipeyV/notebook-to-kedro/releases/tag/v0.2.0).
+1. Download the wheel and VSIX from the [paired GitHub Release](https://github.com/MipeyV/notebook-to-kedro/releases/tag/v0.3.0).
    In PowerShell, open the download directory and check that `python --version` reports Python
    3.11, 3.12 or 3.13. Install the engine into a dedicated environment:
 
    ```powershell
    python -m venv .ntk-engine
-   .\.ntk-engine\Scripts\python.exe -m pip install .\notebook_to_kedro-0.2.0-py3-none-any.whl
+   .\.ntk-engine\Scripts\python.exe -m pip install .\notebook_to_kedro-0.3.0-py3-none-any.whl
    .\.ntk-engine\Scripts\python.exe -I -m notebook_to_kedro.cli --help
    ```
 
-2. In VS Code, use **Extensions: Install from VSIX** and select `notebook-to-kedro-0.4.0.vsix`.
+2. In VS Code, use **Extensions: Install from VSIX** and select `notebook-to-kedro-0.4.1.vsix`.
    Extract the release's **Source code (zip)** and open its `examples/procedural_regression` folder
    as a local workspace. This trusted synthetic example includes the notebook, CSV inputs,
    `project.json`, and five supplied test cases.
@@ -151,6 +151,12 @@ Save source/configuration edits before using the operations. A preview records a
 inspection, and generation reads current saved files. A review-hash-bound apply contract
 remains future work. Engine output records errors and import/schema problems in the selected
 Python environment. Install/update the engine there when its CLI is unavailable.
+
+After the first successful generation or blocked source inspection, the development extension
+offers to open a public GitHub feedback form once per VS Code profile. **Open Public Feedback
+Form** is also available in the Command Palette. Opening it sends a fixed link to the browser.
+The tester decides what to submit, without automatic attachment of the notebook, paths, data or
+logs. Use general descriptions when posting a public response.
 
 ## Conversion and validation summary
 

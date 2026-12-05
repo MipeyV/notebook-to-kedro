@@ -113,6 +113,11 @@
         "icon": "$(file-code)"
       },
       {
+        "command": "notebookToKedro.openFeedbackForm",
+        "title": "Open Public Feedback Form",
+        "category": "Notebook to Kedro"
+      },
+      {
         "command": "notebookToKedro.showLogs",
         "title": "Show Engine Output",
         "category": "Notebook to Kedro",

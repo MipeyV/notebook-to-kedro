@@ -1,0 +1,82 @@
+name: Download page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Stage static page
+        env:
+          PLAUSIBLE_SCRIPT_URL: ${{ vars.PLAUSIBLE_SCRIPT_URL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          from shutil import copyfile
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "download-page"
+          output.mkdir()
+          for name in ("index.html", "styles.css"):
+              copyfile(Path("site") / name, output / name)
+
+          script_url = os.environ.get("PLAUSIBLE_SCRIPT_URL", "").strip()
+          if script_url:
+              if not re.fullmatch(r"https://plausible\.io/js/pa-[A-Za-z0-9_-]+\.js", script_url):
+                  raise SystemExit("PLAUSIBLE_SCRIPT_URL must be the public Plausible installation script URL.")
+              index = output / "index.html"
+              html = index.read_text(encoding="utf-8")
+              marker = "<!-- GitHub Pages analytics -->"
+              if html.count(marker) != 1:
+                  raise SystemExit("Expected one analytics insertion point in site/index.html.")
+              snippet = f'''<script async src="{script_url}"></script>
+              <script>
+                window.plausible = window.plausible || function () {{
+                  (plausible.q = plausible.q || []).push(arguments);
+                }};
+                plausible.init = plausible.init || function (options) {{
+                  plausible.o = options || {{}};
+                }};
+                plausible.init();
+              </script>'''
+              index.write_text(html.replace(marker, snippet), encoding="utf-8")
+          PY
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/download-page
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy download page
+        id: deployment
+        uses: actions/deploy-pages@v4

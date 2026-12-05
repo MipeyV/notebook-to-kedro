@@ -10,6 +10,8 @@
 *.ipynb text eol=lf
 uv.lock text eol=lf
 extensions/vscode/** text eol=lf
+site/*.html text eol=lf
+site/*.css text eol=lf
 examples/functional_workflow/regression_fixtures/*.json text eol=lf
 examples/banking_insurance/*.json text eol=lf
 examples/banking_insurance/*/*.json text eol=lf

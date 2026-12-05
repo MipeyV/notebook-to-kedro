@@ -35,10 +35,10 @@ remains static and expected predictions must be supplied.
 ## Installation
 
 Notebook to Kedro requires Python 3.11, 3.12, or 3.13. Until the package is published to PyPI,
-install the wheel attached to a GitHub Release:
+install the wheel attached to the [paired GitHub Release](https://github.com/MipeyV/notebook-to-kedro/releases/tag/v0.3.0):
 
 ```bash
-python -m pip install notebook_to_kedro-0.2.0-py3-none-any.whl
+python -m pip install notebook_to_kedro-0.3.0-py3-none-any.whl
 ```
 
 For development from a source checkout:
@@ -48,13 +48,15 @@ uv sync --locked
 uv run notebook-to-kedro --help
 ```
 
-The 0.2.0 engine preview pairs with VS Code extension 0.4.0. Release bundles include the wheel,
+The 0.3.0 engine preview pairs with VS Code extension 0.4.1. Release bundles include the wheel,
 source archive, VSIX, installation notes, version manifest and SHA-256 checksums. Select the
-interpreter containing engine 0.2.0 after installing the VSIX. See the
+interpreter containing engine 0.3.0 after installing the VSIX. See the
 [release process](docs/guides/releasing.md) for preparation and draft/publication boundaries.
 
 For a first conversion from the published downloads, follow the
 [Windows and VS Code walkthrough](docs/guides/vscode-extension.md#first-conversion-on-windows).
+The [download page](https://notebook-to-kedro-beta.willedchili32.chatgpt.site) links the paired
+packages, the demo and compatibility guidance in one place.
 
 ## Quick start
 

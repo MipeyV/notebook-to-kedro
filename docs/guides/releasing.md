@@ -104,3 +104,30 @@ Do not move or recreate a published tag. Create a patch release when a released 
 correction.
 
 There is no automatic public publication, PyPI upload or VS Code Marketplace publication.
+
+## Review the download page
+
+The [static page](../../site/index.html) links a specific public release and its matched VSIX,
+wheel, checksums and example source. Open the HTML with its stylesheet or serve `site/` locally
+with `python -m http.server --bind 127.0.0.1 --directory site`. Review both download buttons,
+the Windows walkthrough and the compatibility guide before sharing a preview of the page.
+When promoting a new published pair, update the displayed versions and download links together
+against `release-manifest.json`. Use the example at the same release tag for the demo links and
+the catalog/pipeline excerpt. Page review and hosting are separate from package publication.
+
+## Deploy the download page with GitHub Pages
+
+In **Settings → Pages**, choose **GitHub Actions** as the publishing source. The
+[Download page workflow](../../.github/workflows/pages.yml) publishes only `site/index.html`
+and `site/styles.css` on relevant changes to `main`. Run it manually from `main` for the
+first cutover or after changing the analytics configuration. Check the public URL and
+both GitHub Release downloads before replacing the link in the README or removing the
+previous hosting.
+
+To measure visits and outbound download clicks, create the Pages property in Plausible and
+set the repository Actions variable `PLAUSIBLE_SCRIPT_URL` to the public
+`https://plausible.io/js/pa-….js` URL supplied by that property. Enable outbound link tracking
+in its settings, then redeploy. An empty variable leaves the deployed page without analytics.
+GitHub Release asset counts and website clicks measure different steps. Use the voluntary
+[POC feedback form](../../.github/ISSUE_TEMPLATE/poc-feedback.yml) to learn how far testers
+got locally.

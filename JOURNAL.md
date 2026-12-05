@@ -1,5 +1,19 @@
 # Development Journal
 
+## 2026-12-05 - Prepare GitHub Pages and POC feedback
+
+Added an Actions workflow to publish the static download page from `main` with an optional
+Plausible script. The GitHub issue form records progress and friction through voluntary answers.
+The VS Code client offers its fixed public URL once per profile after generation or a blocked
+inspection. The code, configuration and source artifacts stay local during conversion.
+
+## 2026-12-05 - Public prerelease and POC download page
+
+Published the 0.3.0 engine and 0.4.1 VSIX through the tagged GitHub Release after checking the
+six workflow-built files, five checksums and commit-bound manifest. The download page now pins
+this release and is accessible to anyone with its link. An anonymous browser loaded the page,
+and anonymous downloads of the wheel, VSIX and checksum file matched the reviewed bytes.
+
 ## 2026-12-04 - Engine 0.3.0 and VS Code 0.4.1 release preparation
 
 Prepared the next downloadable pair from the merged Kedro audit and Windows onboarding work.
@@ -7,6 +21,14 @@ The engine minor version includes the selected-pipeline audit, profile findings 
 prefix corrections. The extension patch adds interpreter recovery guidance. Updated the lock
 metadata without changing dependencies and moved the implemented changes into dated notes.
 The published downloads and static page promotion remain separate from this candidate.
+
+## 2026-12-04 - Download page for the VS Code preview
+
+Added a static page for the published 0.2.0 engine and 0.4.0 VSIX, with direct release links,
+checksums, version requirements, a worked example and the Windows walkthrough. The example
+shows the three-node pipeline and CSV catalog observed in the installed-wheel onboarding check.
+Browser checks exercised the page at 1440, 390 and 320 pixels. The release guide now records
+how to review the pinned pair and demo links together when the public release changes.
 
 ## 2026-12-04 - First-conversion onboarding on Windows
 
