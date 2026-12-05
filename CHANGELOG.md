@@ -7,6 +7,11 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Parse valid Python cells before looking for Jupyter directives. Percent formatting on a
+  continuation line no longer yields a false blocking magic diagnostic.
+
 ### Added
 
 - Prepare GitHub Pages deployment for the static download page, with optional Plausible website

@@ -1,5 +1,15 @@
 # Development Journal
 
+## 2026-12-05 - External insurance notebook trial
+
+Tried the published 0.3.0 wheel on the original scikit-learn 1.9.1 Tweedie insurance
+notebook. A line-leading percent operator inside a valid multiline expression triggered
+the magic diagnostic. The analyzer now parses valid Python first, preserving the existing
+blocking handling for actual directives. The same notebook passes source inspection after
+the fix. Planning remains blocked by six unaccounted standalone expressions, seven unresolved
+names and the mixed-cell input boundary. The original bytes were preserved throughout the
+static trial. [Upstream example](https://scikit-learn.org/1.9/auto_examples/linear_model/plot_tweedie_regression_insurance_claims.html)
+
 ## 2026-12-05 - Prepare GitHub Pages and POC feedback
 
 Added an Actions workflow to publish the static download page from `main` with an optional

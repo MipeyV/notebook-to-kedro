@@ -162,7 +162,7 @@ Milestone 1 does not include:
 | `NB002` | error | The notebook is not identified as Python. |
 | `NB003` | warning | Execution counters contradict physical cell order. |
 | `PY001` | error | A code cell contains invalid Python syntax. |
-| `PY002` | error | A Jupyter magic or shell escape is present. |
+| `PY002` | error | A cell that cannot be parsed as Python contains a Jupyter magic or shell escape. Valid Python continuation lines and string content remain part of the parsed source. |
 | `PY003` | error | Dynamic execution or namespace mutation is present. |
 | `DF001` | warning | A name is read without a known producer or binding. |
 | `DF002` | warning | A top-level name is redefined. |

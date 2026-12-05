@@ -107,7 +107,7 @@ def test_analyze_notebook_extracts_method_calls_and_mutation_warning() -> None:
     assert {"model", "X_train", "y_train", "X_test"} <= unresolved_symbols
 
 
-def test_analyze_notebook_reports_magic_before_python_parsing() -> None:
+def test_analyze_notebook_reports_magic_as_blocking() -> None:
     """Jupyter magics and shell escapes are blocking syntax-level diagnostics."""
     facts = analyze_notebook(_loaded_notebook(_code_cell("%matplotlib inline")))
 
@@ -115,6 +115,15 @@ def test_analyze_notebook_reports_magic_before_python_parsing() -> None:
     assert facts.cells[0].diagnostic_codes == ("PY002",)
     assert facts.diagnostics[0].blocking is True
     assert facts.diagnostics[0].code == "PY002"
+
+
+def test_analyze_notebook_preserves_percent_formatting_on_a_continuation_line() -> None:
+    source = 'print(\n    "Mean claim amount: %.2f"\n    % 12.5\n)'
+
+    facts = analyze_notebook(_loaded_notebook(_code_cell(source)))
+
+    assert tuple(statement.source for statement in facts.cells[0].statements) == (source,)
+    assert facts.diagnostics == ()
 
 
 def test_analyze_notebook_reports_python_syntax_errors() -> None:
