@@ -401,6 +401,24 @@ def test_loop_with_delete_uses_conservative_raw_reads() -> None:
     }
 
 
+def test_loop_does_not_assume_exception_targets_remain_bound() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell(
+                "for _ in []:\n"
+                "    temporary = 1\n"
+                "    try:\n"
+                "        raise ValueError\n"
+                "    except ValueError as temporary:\n"
+                "        pass\n"
+                "    result = temporary"
+            )
+        )
+    )
+
+    assert tuple(diagnostic.related_symbol for diagnostic in facts.diagnostics) == ("temporary",)
+
+
 def test_analyzer_helper_fallbacks_cover_ast_edge_shapes() -> None:
     """Low-level helpers keep deterministic values for uncommon AST shapes."""
     assert ast_analyzer._qualified_name(ast.Constant(value=1)) == "Constant"

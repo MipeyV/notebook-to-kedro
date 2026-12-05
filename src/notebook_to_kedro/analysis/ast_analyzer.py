@@ -287,7 +287,7 @@ def _statement_reads(statement: ast.stmt) -> tuple[str, ...]:
     if isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
         return ()
     if isinstance(statement, ast.For | ast.While) and not any(
-        isinstance(node, ast.Delete) for node in ast.walk(statement)
+        isinstance(node, ast.Delete | ast.ExceptHandler) for node in ast.walk(statement)
     ):
         return _loop_reads(statement, set())
     return _source_reads(statement)

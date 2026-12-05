@@ -128,7 +128,8 @@ For a top-level `for` or `while`, `conditional` is true and `writes` lists poten
 assignments. Loop reads distinguish external dependencies from a `for` target or direct
 assignment already available inside that iteration. The analyzer tracks direct assignments,
 valued annotations, and nested loops. It does not infer a binding from a conditional branch
-or a preceding iteration. A loop with a deletion uses the conservative raw read scan.
+or a preceding iteration. A loop with a deletion or exception handler uses the conservative raw
+read scan. Python can clear an exception handler's target after the handler exits.
 
 An iteration may not occur. A name assigned by the loop can satisfy a later read only when a
 separate unconditional write in the same cell establishes the binding. Uncertain reads
