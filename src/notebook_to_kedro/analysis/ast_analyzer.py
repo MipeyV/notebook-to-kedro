@@ -80,14 +80,10 @@ def _analyze_cell(cell: LoadedCell) -> tuple[CellFacts, tuple[Diagnostic, ...]]:
             (),
         )
 
-    magic_diagnostic = _magic_diagnostic(cell)
-    if magic_diagnostic is not None:
-        return (_empty_code_cell(cell, (magic_diagnostic.code,)), (magic_diagnostic,))
-
     try:
         module = ast.parse(cell.source)
     except SyntaxError as error:
-        diagnostic = _syntax_diagnostic(cell, error)
+        diagnostic = _magic_diagnostic(cell) or _syntax_diagnostic(cell, error)
         return (_empty_code_cell(cell, (diagnostic.code,)), (diagnostic,))
 
     statements: list[StatementFacts] = []
