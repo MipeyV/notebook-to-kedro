@@ -112,7 +112,7 @@ def _analyze_cell(cell: LoadedCell) -> tuple[CellFacts, tuple[Diagnostic, ...]]:
                 reads=reads,
                 writes=writes,
                 call_ids=tuple(call.id for call in statement_calls),
-                conditional=False,
+                conditional=isinstance(statement, ast.For | ast.While),
             )
         )
 
@@ -286,6 +286,14 @@ def _statement_reads(statement: ast.stmt) -> tuple[str, ...]:
         return ()
     if isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
         return ()
+    if isinstance(statement, ast.For | ast.While) and not any(
+        isinstance(node, ast.Delete | ast.ExceptHandler) for node in ast.walk(statement)
+    ):
+        return _loop_reads(statement, set())
+    return _source_reads(statement)
+
+
+def _source_reads(statement: ast.AST) -> tuple[str, ...]:
     reads: list[str] = []
     for node in ast.walk(statement):
         if (
@@ -296,6 +304,55 @@ def _statement_reads(statement: ast.stmt) -> tuple[str, ...]:
             reads.append(node.id)
         elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
             reads.extend(_root_name(node.value))
+    return tuple(reads)
+
+
+def _target_bindings(target: ast.expr) -> set[str]:
+    if isinstance(target, ast.Name):
+        return {target.id}
+    if isinstance(target, ast.Tuple | ast.List):
+        return {name for element in target.elts for name in _target_bindings(element)}
+    if isinstance(target, ast.Starred):
+        return _target_bindings(target.value)
+    return set()
+
+
+def _loop_reads(statement: ast.For | ast.While, available: set[str]) -> tuple[str, ...]:
+    if isinstance(statement, ast.For):
+        header_reads = (*_source_reads(statement.iter), *_source_reads(statement.target))
+        body_bindings = available | _target_bindings(statement.target)
+    else:
+        header_reads = _source_reads(statement.test)
+        body_bindings = available
+    return (
+        *(name for name in header_reads if name not in available),
+        *_loop_block_reads(statement.body, body_bindings),
+        *_loop_block_reads(statement.orelse, available),
+    )
+
+
+def _loop_block_reads(statements: list[ast.stmt], initial: set[str]) -> tuple[str, ...]:
+    """Track only iteration targets and direct assignments, including nested loops."""
+    available = set(initial)
+    reads: list[str] = []
+    for statement in statements:
+        if isinstance(statement, ast.For | ast.While):
+            reads.extend(_loop_reads(statement, available))
+            continue
+        statement_reads = _source_reads(statement)
+        if (
+            isinstance(statement, ast.AugAssign)
+            and isinstance(statement.target, ast.Name)
+            and statement.target.id not in BUILTIN_NAMES
+        ):
+            statement_reads = (statement.target.id, *statement_reads)
+        reads.extend(name for name in statement_reads if name not in available)
+        if isinstance(statement, ast.Assign):
+            available.update(
+                name for target in statement.targets for name in _target_bindings(target)
+            )
+        elif isinstance(statement, ast.AnnAssign) and statement.value is not None:
+            available.update(_target_bindings(statement.target))
     return tuple(reads)
 
 

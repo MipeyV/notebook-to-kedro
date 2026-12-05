@@ -169,6 +169,16 @@ policy is changed and the existing facts/planning/audit schemas remain unchanged
 other source checks, direct low-level generation needs `source_facts` to recompute this audit.
 See [ADR 0025](../decisions/0025-fitted-pipeline-alias-guard.md).
 
+## Loop bindings
+
+The analyzer distinguishes external reads from names bound earlier in the current iteration
+of a bounded procedural loop. It retains the full loop AST in the containing task. The planner
+omits iteration targets and other loop-only assignments from node outputs. The independent
+audit rejects a proposed output without an unconditional source write in the task and
+continues to block unresolved reads. A loop that may only rebind a name from an earlier cell
+requires explicit treatment if later code consumes that name. Standalone effects still need
+an accounted destination.
+
 ## Procedural mixed cells
 
 The historical notebook path accepts ordinary code cells without user-defined functions. Added

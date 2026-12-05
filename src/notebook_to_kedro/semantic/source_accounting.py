@@ -213,12 +213,12 @@ def _graph_checks(
         writes = {
             name
             for item in task.statement_ids
-            if item in statements
+            if item in statements and not statements[item].conditional
             for name in statements[item].writes
         }
         if not set(task.outputs) <= writes:
             diagnostics.append(
-                _issue("SA006", "Task outputs are not source-written symbols.", task.id)
+                _issue("SA006", "Task outputs lack unconditional source writes.", task.id)
             )
         diagnostics.extend(
             _issue("SA006", f"Missing source dependency input: {dependency.symbol}.", task.id)

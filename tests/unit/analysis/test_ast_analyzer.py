@@ -283,6 +283,142 @@ def test_analyze_notebook_reports_self_assignment_without_prior_definition() -> 
     assert facts.diagnostics[0].related_symbol == "value"
 
 
+def test_loop_reads_are_resolved_in_execution_order() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell("samples = [(1, 2)]\nscale = 2", index=0),
+            _code_cell(
+                "scores = []\n"
+                "for label, *values in samples:\n"
+                "    scaled = intermediate = sum(values) * scale\n"
+                "    scores.append((label, scaled, intermediate))",
+                index=1,
+            ),
+            _code_cell("summary = scores", index=2),
+        )
+    )
+    loop = facts.cells[1].statements[1]
+
+    assert loop.reads == ("samples", "scale", "scores")
+    assert loop.writes == ("label", "scaled", "intermediate", "values")
+    assert loop.conditional
+    assert not facts.diagnostics
+    assert [
+        (edge.symbol, edge.producer.cell_index, edge.consumer.cell_index)
+        for edge in facts.dependencies
+    ] == [
+        ("samples", 0, 1),
+        ("scale", 0, 1),
+        ("scores", 1, 2),
+    ]
+
+
+def test_nested_loop_headers_assignments_and_else_keep_external_reads() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell(
+                "result = []\n"
+                "for value in values:\n"
+                "    cursor: int = value\n"
+                "    uninitialized: int\n"
+                "    while cursor:\n"
+                "        cursor -= step\n"
+                "        for buckets[cursor] in rows:\n"
+                "            result.append(cursor + uninitialized)\n"
+                "    else:\n"
+                "        result.append(cursor)\n"
+                "else:\n"
+                "    result.append(cursor)"
+            )
+        )
+    )
+    loop = facts.cells[0].statements[1]
+
+    assert loop.reads == ("values", "step", "rows", "buckets", "result", "uninitialized", "cursor")
+    assert {
+        diagnostic.related_symbol for diagnostic in facts.diagnostics if diagnostic.code == "DF001"
+    } == {"values", "step", "rows", "buckets", "uninitialized", "cursor"}
+
+
+def test_loop_does_not_hide_header_or_read_before_assignment() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell(
+                "for item in item:\n"
+                "    total += item\n"
+                "    if item:\n"
+                "        maybe = item\n"
+                "    total = maybe\n"
+                "    sum += 1"
+            )
+        )
+    )
+
+    assert not facts.dependencies
+    assert {
+        diagnostic.related_symbol for diagnostic in facts.diagnostics if diagnostic.code == "DF001"
+    } == {"item", "total", "maybe"}
+
+
+def test_loop_only_bindings_are_unresolved_until_written_unconditionally() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell("rows = []\nprevious = 1", index=0),
+            _code_cell(
+                "total = 0\n"
+                "for previous, temporary in rows:\n"
+                "    total += temporary\n"
+                "    final = temporary\n"
+                "same_cell = temporary\n"
+                "final = 1",
+                index=1,
+            ),
+            _code_cell("summary = (total, temporary, previous, final)", index=2),
+        )
+    )
+
+    assert {
+        (diagnostic.location.cell_index, diagnostic.related_symbol)
+        for diagnostic in facts.diagnostics
+        if diagnostic.code == "DF001" and diagnostic.location
+    } == {(1, "temporary"), (2, "temporary"), (2, "previous")}
+    assert {edge.symbol for edge in facts.dependencies} == {"rows", "total", "final"}
+
+
+def test_loop_with_delete_uses_conservative_raw_reads() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell(
+                "while keep_going:\n    temporary = 1\n    del temporary\n    result = temporary"
+            )
+        )
+    )
+
+    assert facts.cells[0].statements[0].conditional
+    assert {diagnostic.related_symbol for diagnostic in facts.diagnostics} == {
+        "keep_going",
+        "temporary",
+    }
+
+
+def test_loop_does_not_assume_exception_targets_remain_bound() -> None:
+    facts = analyze_notebook(
+        _loaded_notebook(
+            _code_cell(
+                "for _ in []:\n"
+                "    temporary = 1\n"
+                "    try:\n"
+                "        raise ValueError\n"
+                "    except ValueError as temporary:\n"
+                "        pass\n"
+                "    result = temporary"
+            )
+        )
+    )
+
+    assert tuple(diagnostic.related_symbol for diagnostic in facts.diagnostics) == ("temporary",)
+
+
 def test_analyzer_helper_fallbacks_cover_ast_edge_shapes() -> None:
     """Low-level helpers keep deterministic values for uncommon AST shapes."""
     assert ast_analyzer._qualified_name(ast.Constant(value=1)) == "Constant"

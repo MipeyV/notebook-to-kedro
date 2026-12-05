@@ -31,24 +31,25 @@ def resolve_dependencies(
     extra_diagnostics: list[Diagnostic] = []
     diagnostic_codes_by_cell: dict[int, list[str]] = defaultdict(list)
     latest_data_definition: dict[str, SymbolAccess] = {}
+    conditional_bindings: set[str] = set()
     import_names = {import_.bound_name for cell in cells for import_ in cell.imports}
 
     for cell in cells:
+        bound_in_cell: set[str] = set()
         for statement in cell.statements:
             access = SymbolAccess(cell.index, statement.id)
             for read_name in statement.reads:
                 producer = latest_data_definition.get(read_name)
-                if producer is not None and producer.cell_index < access.cell_index:
-                    dependencies.append(
-                        DependencyFacts(
-                            id=f"dep-{len(dependencies):04d}",
-                            symbol=read_name,
-                            producer=producer,
-                            consumer=access,
+                if producer is not None and read_name not in conditional_bindings:
+                    if producer.cell_index < access.cell_index:
+                        dependencies.append(
+                            DependencyFacts(
+                                id=f"dep-{len(dependencies):04d}",
+                                symbol=read_name,
+                                producer=producer,
+                                consumer=access,
+                            )
                         )
-                    )
-                elif producer is not None:
-                    continue
                 elif read_name not in import_names:
                     diagnostic = _unresolved_read_diagnostic(
                         len(diagnostics) + len(extra_diagnostics),
@@ -69,6 +70,11 @@ def resolve_dependencies(
                     diagnostic_codes_by_cell[cell.index].append(diagnostic.code)
                 if symbol_kinds.get(write_name) is not SymbolKind.IMPORT:
                     latest_data_definition[write_name] = access
+                    if statement.conditional and write_name not in bound_in_cell:
+                        conditional_bindings.add(write_name)
+                    else:
+                        bound_in_cell.add(write_name)
+                        conditional_bindings.discard(write_name)
 
     resolved_cells = _with_cell_diagnostic_codes(cells, diagnostic_codes_by_cell)
     return (
