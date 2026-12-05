@@ -64,6 +64,37 @@ def test_complete_accounting_is_deterministic_and_preserves_the_plan() -> None:
     assert len(payload["statements"]) == sum(len(cell.statements) for cell in facts.cells)
 
 
+def test_loop_locals_stay_in_the_node_and_may_not_be_declared_as_outputs(
+    tmp_path: Path,
+) -> None:
+    facts = _facts(
+        "values = []",
+        "total = 0\nfor value in values:\n    doubled = value * 2\n    total += doubled",
+        "result = total",
+    )
+    plan = plan_tasks(facts)
+    _, loop, consumer = plan.task_candidates
+
+    assert loop.inputs == ("values",)
+    assert loop.outputs == ("total",)
+    assert consumer.inputs == ("total",)
+    assert audit_conversion_source(facts, plan).complete
+    created = generate_kedro_project(plan, tmp_path / "loop", source_facts=facts)
+    nodes = next(path for path in created if path.name == "nodes.py")
+    assert "for value in values:" in nodes.read_text(encoding="utf-8")
+
+    invalid = replace(loop, outputs=("total", "doubled"))
+    assert _codes(
+        facts, replace(plan, task_candidates=(plan.task_candidates[0], invalid, consumer))
+    ) == {"SA006"}
+
+
+def test_reading_a_loop_only_binding_after_the_loop_blocks_the_plan() -> None:
+    facts = _facts("values = []\nfor value in values:\n    final = value", "result = final")
+
+    assert "SA006" in enforce_source_accounting(facts, plan_tasks(facts)).blocking_diagnostic_codes
+
+
 @pytest.mark.parametrize("source", ["assert x == 1", "print(x)", "x", "x.to_csv('out.csv')"])
 def test_standalone_assertions_expressions_and_side_effects_are_not_silently_dropped(
     source: str,

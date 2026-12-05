@@ -204,10 +204,19 @@ def _task_outputs(
         if statement.id in catalog_statement_ids
         for name in statement.writes
     }
+    definite_writes = {
+        name
+        for statement in cell.statements
+        if not statement.conditional
+        for name in statement.writes
+    }
     return tuple(
         name
         for name in cell.writes
-        if name in data_symbols and name not in import_names and name not in catalog_writes
+        if name in definite_writes
+        and name in data_symbols
+        and name not in import_names
+        and name not in catalog_writes
     )
 
 

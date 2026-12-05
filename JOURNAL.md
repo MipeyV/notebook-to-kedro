@@ -1,5 +1,12 @@
 # Development Journal
 
+## 2026-12-05 - Resolve procedural loop dependencies
+
+Tracked iteration-local reads and conditional writes in top-level procedural loops. Replayed
+static analysis on the same scikit-learn insurance notebook. Its seven unresolved-name findings
+cleared, with the original 88 statements preserved. Six unhandled expressions and the
+mixed-cell source restriction still block its full conversion.
+
 ## 2026-12-05 - External insurance notebook trial
 
 Tried the published 0.3.0 wheel on the original scikit-learn 1.9.1 Tweedie insurance

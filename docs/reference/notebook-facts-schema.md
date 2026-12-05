@@ -124,6 +124,16 @@ Lines are one-based and columns are zero-based, matching Python AST conventions.
 
 `index` is the statement's position among top-level statements in the cell. Nested statements retain their source locations but belong to their nearest top-level statement for the first schema version.
 
+For a top-level `for` or `while`, `conditional` is true and `writes` lists potential
+assignments. Loop reads distinguish external dependencies from a `for` target or direct
+assignment already available inside that iteration. The analyzer tracks direct assignments,
+valued annotations, and nested loops. It does not infer a binding from a conditional branch
+or a preceding iteration. A loop with a deletion uses the conservative raw read scan.
+
+An iteration may not occur. A name assigned by the loop can satisfy a later read only when a
+separate unconditional write in the same cell establishes the binding. Uncertain reads
+retain `DF001`, including when the candidate prior binding is in another cell.
+
 ## `ImportFacts`
 
 ```json

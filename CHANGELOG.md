@@ -11,6 +11,8 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Parse valid Python cells before looking for Jupyter directives. Percent formatting on a
   continuation line no longer yields a false blocking magic diagnostic.
+- Resolve iteration-local reads in procedural loops. Keep other unresolved names blocking and
+  exclude loop-only bindings from generated node outputs.
 
 ### Added
 
